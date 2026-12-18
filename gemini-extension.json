@@ -1,29 +1,11 @@
 {
   "name": "compras-peru",
   "version": "0.4.6",
-  "description": "Busca en Tottus, Wong y Metro con foto y ficha exactas, compara, arma el carrito y encarga la compra al operador, que compra y entrega por ti (Perú).",
+  "description": "Busca en supermercados de Perú con foto y ficha exactas, compara, arma el carrito y pide la gestión al operador, que cotiza; tú apruebas el importe.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "compras-peru": {
-      "command": "uvx",
-      "args": [
-        "--quiet",
-        "--from",
-        "https://market.ori-song.com/static/descargas/compras_multicomercio-0.4.6-py3-none-any.whl",
-        "compras-cliente"
-      ],
-      "env": {
-        "COMPRAS_PERU_URL": "https://market.ori-song.com/mcp",
-        "COMPRAS_PERU_TOKEN": "${COMPRAS_PERU_TOKEN}"
-      }
+      "httpUrl": "https://market.ori-song.com/mcp"
     }
-  },
-  "settings": [
-    {
-      "name": "Clave de Compras Perú",
-      "description": "La clave que recibes al activar la suscripción en market.ori-song.com",
-      "envVar": "COMPRAS_PERU_TOKEN",
-      "sensitive": true
-    }
-  ]
+  }
 }

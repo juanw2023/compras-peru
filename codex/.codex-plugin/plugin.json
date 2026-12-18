@@ -1,9 +1,9 @@
 {
   "name": "compras-peru",
   "version": "0.4.6",
-  "description": "Busca en Tottus, Wong y Metro con foto y ficha exactas, compara, arma el carrito y encarga la compra al operador, que compra y entrega por ti (Perú).",
+  "description": "Busca en supermercados de Perú con foto y ficha exactas, compara, arma el carrito y pide la gestión al operador, que cotiza; tú apruebas el importe.",
   "author": {
-    "name": "Compras Perú",
+    "name": "HARMONYKICKS E.I.R.L.",
     "url": "https://market.ori-song.com"
   },
   "homepage": "https://market.ori-song.com",
@@ -20,16 +20,16 @@
   "mcpServers": "./.mcp.json",
   "skills": "./skills/",
   "interface": {
-    "displayName": "Compras Perú",
-    "shortDescription": "Supermercados de Perú por ti",
-    "longDescription": "Busca en Tottus, Wong y Metro con la foto y la ficha exactas, compara precios, arma el carrito y encarga la compra al operador, que compra, paga y coordina la entrega. El agente nunca compra ni paga solo. Suscripción S/ 4 por 30 días en market.ori-song.com.",
-    "developerName": "Compras Perú",
+    "displayName": "Market Perú",
+    "shortDescription": "Tu compra del súper en Perú",
+    "longDescription": "Busca productos en supermercados de Perú con la foto y la ficha exactas, compara tu lista, arma el carrito y pide la gestión al operador de Market, que cotiza productos, envío y tarifa de gestión. Tú apruebas el importe exacto: el asistente nunca compra ni paga solo. Entras con tu cuenta de Market al conectar; no se pega ninguna clave en el chat.",
+    "developerName": "HARMONYKICKS E.I.R.L.",
     "category": "Productivity",
     "websiteURL": "https://market.ori-song.com",
     "logo": "./assets/icon.png",
     "defaultPrompt": [
-      "Compara leche Gloria, arroz Costeño y aceite Primor en Tottus, Wong y Metro",
-      "Arma mi carrito del súper y encárgaselo al operador"
+      "Compara leche Gloria, arroz Costeño y aceite Primor en los súper disponibles",
+      "Arma mi carrito del súper y pide la cotización al operador"
     ]
   }
 }

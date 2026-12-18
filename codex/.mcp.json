@@ -1,19 +1,8 @@
 {
   "mcpServers": {
     "compras-peru": {
-      "command": "uvx",
-      "args": [
-        "--quiet",
-        "--from",
-        "https://market.ori-song.com/static/descargas/compras_multicomercio-0.4.6-py3-none-any.whl",
-        "compras-cliente"
-      ],
-      "env": {
-        "COMPRAS_PERU_URL": "https://market.ori-song.com/mcp"
-      },
-      "env_vars": [
-        "COMPRAS_PERU_TOKEN"
-      ]
+      "type": "http",
+      "url": "https://market.ori-song.com/mcp"
     }
   }
 }
