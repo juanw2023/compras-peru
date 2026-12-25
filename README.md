@@ -32,3 +32,7 @@ El cliente local `compras-cliente` (con clave de suscripción en `COMPRAS_PERU_T
 ```
 
 Requiere [uv](https://docs.astral.sh/uv/).
+
+---
+
+Para quien mantiene el repo: `python scripts/validar.py` comprueba el paquete y `python -m unittest discover -s tests` ejecuta las pruebas. Cómo enviarlo a los directorios oficiales: [docs/PUBLICAR.md](docs/PUBLICAR.md). Política de privacidad (borrador): [docs/privacidad.md](docs/privacidad.md). Historial: [CHANGELOG.md](CHANGELOG.md).

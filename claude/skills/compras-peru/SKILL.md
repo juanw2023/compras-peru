@@ -1,6 +1,6 @@
 ---
 name: compras-peru
-description: Buscar productos de supermercado en Perú (Tottus, Wong, Metro) por ficha y foto exactas, comparar precios, armar el carrito y encargar la compra al operador con Compras Perú.
+description: Compra del súper en Perú con Market. Úsala cuando el cliente quiera buscar productos o saber cuánto cuesta algo en los supermercados de Perú, comparar precios entre cadenas («¿dónde está más barato?», «compara leche Gloria»), hacer la compra del súper o del mercado, armar su carrito o su lista de compras, o pedir que se lo lleven a casa. Muestra ficha y foto exactas, arma el carrito y pide la gestión al operador, que cotiza; el cliente aprueba el importe exacto y el agente nunca compra ni paga solo.
 ---
 
 # Compras Perú
