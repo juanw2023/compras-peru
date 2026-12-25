@@ -1,0 +1,20 @@
+# Publica server.json en el Registro oficial de MCP. Manual: gh workflow run publish-mcp.yml
+# Usa OIDC de GitHub (sin claves). Al subir la version de server.json, volver a lanzarlo.
+name: Publish to MCP Registry
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Descargar mcp-publisher v1.8.42 y comprobar su huella
+        run: |
+          curl -fsSLO https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/mcp-publisher_linux_amd64.tar.gz
+          echo "f4d61a0bff64fb829bb9be5baaa09e9d1fa3f63ada3f25d2017ce3a4109ba694  mcp-publisher_linux_amd64.tar.gz" | sha256sum -c
+          tar xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
