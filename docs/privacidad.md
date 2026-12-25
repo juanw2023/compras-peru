@@ -2,14 +2,15 @@
 
 > Borrador para publicar en `https://market.ori-song.com/privacidad`. Revísalo antes de publicarlo: debe describir lo que el servicio hace de verdad. Fecha de la versión: _por completar al publicar_.
 
-Compras Perú es un servicio que permite a tu asistente de IA (Claude Code, Codex o Gemini CLI) buscar productos en Tottus, Wong y Metro, comparar precios, armar un carrito y encargar la compra a un operador humano. El asistente nunca compra ni paga solo.
+Market Perú (antes Compras Perú) es un servicio que permite a tu asistente de IA (Claude Code, Codex o Gemini CLI) buscar productos en supermercados de Perú, comparar precios, armar un carrito y encargar la compra a un operador humano. El asistente nunca compra ni paga solo.
 
 ## Qué datos se envían al servicio
 
-- **Tu clave de suscripción**, para comprobar que la suscripción está activa. Se guarda en tu equipo (llavero del sistema, ajuste del plugin o variable de entorno) y viaja cifrada (HTTPS) solo a `market.ori-song.com`.
-- **Las búsquedas de productos** que tu asistente hace en Wong y Metro (por ejemplo, «leche Gloria azul 400 g»). Las búsquedas en Tottus salen directamente desde tu conexión y no pasan por el servicio.
+- **Tu sesión de Market**: al conectar, inicias sesión en Market (OAuth) y tu asistente recibe un permiso de acceso; no se pega ninguna clave en el chat.
+- **Las búsquedas de productos** que hace tu asistente (por ejemplo, «leche Gloria azul 400 g»).
 - **El carrito**: productos, cantidades y precios que eliges.
-- **Solo si pides que el operador haga la compra**: el nombre de contacto, el medio de contacto y la dirección de entrega que tú indiques, para cotizar, comprar y entregar ese pedido.
+- **Solo si pides que el operador gestione la compra**: tu autorización expresa y una **referencia** a la dirección de entrega que guardaste en tu cuenta de Market. La dirección no se escribe en el chat. El contacto y la dirección los guardas tú en `https://market.ori-song.com/mi-cuenta`.
+- Si usas el cliente local alternativo (stdio), tu clave de suscripción viaja cifrada (HTTPS) solo a `market.ori-song.com`.
 
 ## Qué datos NO se envían
 

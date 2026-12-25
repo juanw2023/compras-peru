@@ -27,7 +27,9 @@ GEMINI = "gemini-extension.json"
 MCP_CLAUDE = "claude/.mcp.json"
 MCP_CODEX = "codex/.mcp.json"
 SKILLS = ("claude/skills/compras-peru/SKILL.md", "codex/skills/compras-peru/SKILL.md")
-ICONOS = ("claude/.claude-plugin/icon.png", "codex/assets/icon.png")
+ICONOS = ("claude/assets/icon.png", "codex/assets/icon.png")
+SERVER = "server.json"  # Registro oficial de MCP
+URL_MCP = "https://market.ori-song.com/mcp"
 CONTEXTO_GEMINI = "GEMINI.md"
 
 # Manifiesto que debe existir dentro de la carpeta a la que apunta cada marketplace.
@@ -190,13 +192,15 @@ class Validador:
         for i, p in enumerate(mk.get("plugins") or []):
             if isinstance(p, dict) and "version" in p:
                 encontradas[f"{MARKETPLACE_CLAUDE} plugins[{i}].version"] = p.get("version")
-        for rel in (MCP_CLAUDE, MCP_CODEX, GEMINI):
-            if rel not in self.json:
-                continue
-            wheels = WHEEL_RE.findall(json.dumps(self.json[rel]))
-            if not wheels:
-                self.error(f"{rel}: no se encontró la wheel compras_multicomercio-X.Y.Z-py3-none-any.whl")
-            for w in wheels:
+        if SERVER in self.json:
+            encontradas[SERVER] = self.obj(SERVER).get("version")
+        # La wheel del cliente local (stdio) es opcional; si aparece, debe ir en la misma versión.
+        textos = {rel: json.dumps(self.json[rel]) for rel in (MCP_CLAUDE, MCP_CODEX, GEMINI) if rel in self.json}
+        for ruta in sorted(self.raiz.rglob("*.md")):
+            if not any(x in CARPETAS_IGNORADAS for x in ruta.relative_to(self.raiz).parts) and ruta.name != "CHANGELOG.md":
+                textos[_rel(self.raiz, ruta)] = ruta.read_text(encoding="utf-8")
+        for rel, texto in textos.items():
+            for w in WHEEL_RE.findall(texto):
                 encontradas[f"{rel} (wheel)"] = w
         for donde, v in encontradas.items():
             if not isinstance(v, str) or not SEMVER_RE.match(v):
@@ -390,9 +394,9 @@ class Validador:
         for clave in sorted(usados - set(uc)):
             self.error(f"{MCP_CLAUDE}: usa ${{user_config.{clave}}}, que no está declarado en userConfig")
         opt = uc.get("compras_token")
-        if PLUGIN_CLAUDE in self.json:
+        if opt is not None:
             if not isinstance(opt, dict):
-                self.error(f"{PLUGIN_CLAUDE}: falta userConfig.compras_token")
+                self.error(f"{PLUGIN_CLAUDE}: userConfig.compras_token debe ser un objeto")
             elif opt.get("sensitive") is not True:
                 self.error(f"{PLUGIN_CLAUDE}: userConfig.compras_token debe tener sensitive: true")
             elif "default" in opt:
@@ -401,6 +405,36 @@ class Validador:
             if isinstance(s, dict) and s.get("envVar") == "COMPRAS_PERU_TOKEN" and s.get("sensitive") is not True:
                 self.error(f"{GEMINI}: el ajuste COMPRAS_PERU_TOKEN debe tener sensitive: true")
 
+    # Conector remoto --------------------------------------------------------------
+    def remoto(self) -> None:
+        """Los tres paquetes y server.json apuntan al mismo MCP remoto, por HTTPS."""
+        urls: dict[str, object] = {}
+        for rel in (MCP_CLAUDE, MCP_CODEX, GEMINI):
+            if rel not in self.json:
+                continue
+            servidores = self.obj(rel).get("mcpServers")
+            if not isinstance(servidores, dict) or "compras-peru" not in servidores:
+                self.error(f"{rel}: falta mcpServers.compras-peru")
+                continue
+            srv = servidores["compras-peru"] or {}
+            if "command" in srv:
+                continue  # servidor local (stdio): lo cubren las comprobaciones de versión y clave
+            urls[rel] = srv.get("url") if rel != GEMINI else srv.get("httpUrl", srv.get("url"))
+            if rel != GEMINI and srv.get("type") != "http":
+                self.error(f"{rel}: mcpServers.compras-peru.type debe ser 'http' para un conector remoto")
+        for i, r in enumerate(self.obj(SERVER).get("remotes") or []):
+            urls[f"{SERVER} remotes[{i}]"] = (r or {}).get("url")
+        for donde, url in urls.items():
+            if url != URL_MCP:
+                self.error(f"{donde}: la URL del MCP debe ser {URL_MCP} (es {url!r})")
+        if SERVER in self.json:
+            srv = self.obj(SERVER)
+            for k in ("name", "description", "version"):
+                if not srv.get(k):
+                    self.error(f"{SERVER}: falta '{k}'")
+            if len(srv.get("description") or "") > 100:
+                self.error(f"{SERVER}: 'description' supera 100 caracteres")
+
     def ejecutar(self) -> bool:
         self.cargar_json()
         self.versiones()
@@ -408,6 +442,7 @@ class Validador:
         self.archivos()
         self.skills()
         self.clave()
+        self.remoto()
         self.errores.extend(barrer_secretos(self.raiz))
         return not self.errores
 

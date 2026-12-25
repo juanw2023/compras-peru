@@ -79,7 +79,7 @@ class Rojos(Base):
         self.assertFalla("versiones distintas")
 
     def test_version_distinta_en_wheel(self):
-        ruta = self.copia / validar.MCP_CLAUDE
+        ruta = self.copia / "README.md"
         texto = ruta.read_text(encoding="utf-8")
         version = self.leer(validar.PLUGIN_CLAUDE)["version"]
         ruta.write_text(texto.replace(f"-{version}-", "-0.0.1-"), encoding="utf-8")
@@ -114,7 +114,7 @@ class Rojos(Base):
         self.assertFalla("'logo'")
 
     def test_icono_claude_inexistente(self):
-        (self.copia / "claude/.claude-plugin/icon.png").unlink()
+        (self.copia / "claude/assets/icon.png").unlink()
         self.assertFalla("falta el icono")
 
     def test_policy_desconocida(self):
@@ -144,7 +144,7 @@ class Rojos(Base):
 
     def test_token_literal_en_mcp(self):
         d = self.leer(validar.MCP_CLAUDE)
-        d["mcpServers"]["compras-peru"]["env"]["COMPRAS_PERU_TOKEN"] = "valor" + "-de-prueba"
+        d["mcpServers"]["compras-peru"]["env"] = {"COMPRAS_PERU_TOKEN": "valor" + "-de-prueba"}
         self.escribir(validar.MCP_CLAUDE, d)
         self.assertFalla("debe ser un marcador")
 
@@ -179,13 +179,14 @@ class Rojos(Base):
 
     def test_userconfig_clave_desconocida(self):
         d = self.leer(validar.PLUGIN_CLAUDE)
-        d["userConfig"]["compras_token"]["secreto"] = True
+        d["userConfig"] = {"compras_token": {"type": "string", "title": "Clave", "description": "Clave",
+                                             "sensitive": True, "secreto": True}}
         self.escribir(validar.PLUGIN_CLAUDE, d)
         self.assertFalla("claves no admitidas")
 
     def test_userconfig_no_declarado(self):
         d = self.leer(validar.MCP_CLAUDE)
-        d["mcpServers"]["compras-peru"]["env"]["OTRA"] = "${user_config.otra}"
+        d["mcpServers"]["compras-peru"]["headers"] = {"X-Otra": "${user_config.otra}"}
         self.escribir(validar.MCP_CLAUDE, d)
         self.assertFalla("no está declarado")
 
@@ -194,6 +195,18 @@ class Rojos(Base):
         d["interface"]["defaultPrompt"][0] = "compara " * 20
         self.escribir(validar.PLUGIN_CODEX, d)
         self.assertFalla("defaultPrompt[0]")
+
+    def test_url_remota_distinta(self):
+        d = self.leer(validar.GEMINI)
+        d["mcpServers"]["compras-peru"]["httpUrl"] = "http://otro.ejemplo/mcp"
+        self.escribir(validar.GEMINI, d)
+        self.assertFalla("la URL del MCP")
+
+    def test_version_distinta_en_server_json(self):
+        d = self.leer(validar.SERVER)
+        d["version"] = "0.0.9"
+        self.escribir(validar.SERVER, d)
+        self.assertFalla("versiones distintas")
 
     def test_cli_sale_con_uno(self):
         d = self.leer(validar.GEMINI)
